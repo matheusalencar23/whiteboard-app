@@ -1,6 +1,6 @@
 {
   "name": "@sketchboard/react",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A hand-drawn whiteboard and diagramming component for React: sketchy shapes, connected arrows, tables, a shape library and image export.",
   "keywords": [
     "react",

@@ -2,6 +2,13 @@
 
 As versões seguem o [versionamento semântico](https://semver.org/lang/pt-BR/). Enquanto o pacote estiver em `0.x`, uma versão menor (`0.2.0`) pode mudar a API; as correções saem como `0.1.1`.
 
+## 0.1.1
+
+Só documentação, sem mudança no código.
+
+- README com o que vem pronto no board, um exemplo de abrir e salvar arquivos `.whiteboard.json` pela própria interface, o arquivo de exemplo para o Next.js e links para o CHANGELOG, o código e as issues.
+- Primeira versão publicada pelo workflow da tag, com proveniência.
+
 ## 0.1.0
 
 Primeira versão publicada.

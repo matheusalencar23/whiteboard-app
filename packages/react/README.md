@@ -1,8 +1,18 @@
 # @sketchboard/react
 
+[![npm](https://img.shields.io/npm/v/@sketchboard/react)](https://www.npmjs.com/package/@sketchboard/react)
+[![license](https://img.shields.io/npm/l/@sketchboard/react)](https://github.com/matheusalencar23/whiteboard-app/blob/master/packages/react/LICENSE)
+
 A hand-drawn whiteboard and diagramming component for React. It mixes free drawing with the sketchy look of [rough.js](https://roughjs.com) and structured diagrams: shapes connected by arrows that follow them, tables, swimlanes, and a library of flowchart, UML, ER, BPMN, architecture and wireframe shapes. Boards export to PNG and SVG and save to a versioned JSON format.
 
 The interface ships in English (the default) and Brazilian Portuguese, and every text can be overridden.
+
+What comes built in:
+
+- Tools for rectangles, diamonds, ellipses, arrows, free drawing and text, with a style bar for stroke, fill, sketchiness, corners, arrowheads and text.
+- Arrows that stay attached to shapes, in straight, curved or orthogonal routing, with labels.
+- Tables with merged cells, UML classes, BPMN pools that grow lane by lane, groups, bring to front and send to back, and copy and paste between boards.
+- Undo and redo, zoom and pan, a dot or line grid, light and dark themes, and an in-board help (press `?`) that lists every keyboard shortcut.
 
 ## Install
 
@@ -54,6 +64,24 @@ function Editor({ saved, save }: { saved: unknown; save: (data: unknown) => void
 - `onChange(scene, info)` fires once per history step (a finished drag, a typed text, an undo), and when the name or the viewport changes. It never fires on every pointer move. `info.reason` is `"commit"`, `"undo"`, `"redo"`, `"name"`, `"viewport"` or `"external"`, and `info.changedIds` lists the changed elements.
 - `toBoardData(scene)` adds the format `version` to the scene, so you can store it anywhere (an API, a database). `fromBoardData(data)` validates it and migrates older versions, and returns `{ ok: true, content }` or `{ ok: false, reason: "invalid" | "newer" }`. `"newer"` means the data was saved by a newer version of this package.
 - `serializeBoardFile` and `parseBoardFile` do the same for `.whiteboard.json` text files, and `downloadBoardFile`, `pickBoardFile` and `readBoardFile` handle the browser side.
+
+To work with files from your own interface (the board menu already has open and save):
+
+```tsx
+import { downloadBoardFile, pickBoardFile, readBoardFile, type WhiteboardApi } from "@sketchboard/react";
+
+async function openFile(board: WhiteboardApi) {
+  const file = await pickBoardFile();
+  if (!file) return;
+  const result = await readBoardFile(file);
+  if (result.ok) board.updateScene(result.board);
+  else alert(result.reason === "newer" ? "Saved by a newer version" : "Not a whiteboard file");
+}
+
+function saveFile(board: WhiteboardApi) {
+  downloadBoardFile(board.getScene());
+}
+```
 
 `initialData`, `initialPreferences` and `initialStyle` are read only when the board mounts. To load another board, change the component `key` or call `updateScene` on the ref.
 
@@ -137,11 +165,32 @@ By default the board adds a Google Fonts stylesheet to the page head with the th
 
 ## Server rendering
 
-The package can be imported and rendered on the server. In the Next.js App Router, use it from a client component (`"use client"`). With the `"system"` theme mode the server renders the light theme, and the board switches after hydration.
+The package can be imported and rendered on the server. In the Next.js App Router, use it from a client component. With the `"system"` theme mode the server renders the light theme, and the board switches after hydration.
+
+```tsx
+"use client";
+
+import { Whiteboard } from "@sketchboard/react";
+import "@sketchboard/react/style.css";
+
+export default function BoardPage() {
+  return (
+    <main style={{ height: "100dvh" }}>
+      <Whiteboard autoFocus />
+    </main>
+  );
+}
+```
 
 ## Image export without the component
 
 `renderToCanvas(elements, options)` and `renderToSvg(elements, options)` draw a list of elements outside the board, for thumbnails and previews (they need a browser). `getExportBounds(elements)` returns the area they cover.
+
+## Links
+
+- [Changelog](https://github.com/matheusalencar23/whiteboard-app/blob/master/packages/react/CHANGELOG.md)
+- [Source code](https://github.com/matheusalencar23/whiteboard-app/tree/master/packages/react)
+- [Issues](https://github.com/matheusalencar23/whiteboard-app/issues)
 
 ## License
 

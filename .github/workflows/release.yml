@@ -1,0 +1,66 @@
+name: Publicação
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publicacao
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    name: Publicar @sketchboard/react no npm
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          registry-url: https://registry.npmjs.org
+
+      - name: npm com suporte a trusted publishing
+        run: npm install -g npm@latest
+
+      - run: npm ci
+
+      - name: Tag igual à versão do pacote
+        run: |
+          version=$(node -p "require('./packages/react/package.json').version")
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "A tag $GITHUB_REF_NAME não bate com a versão $version de packages/react/package.json."
+            exit 1
+          fi
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tipos
+        run: npx tsc -b
+
+      - name: Testes
+        run: npm test
+
+      - name: Build do pacote
+        run: npm run build -w packages/react
+
+      - name: Checagens do pacote
+        run: npm run check -w packages/react
+
+      - name: Build do app com o pacote compilado
+        run: npm run build:dist -w apps/web
+
+      - name: Publicar
+        run: |
+          version=$(node -p "require('./packages/react/package.json').version")
+          case "$version" in
+            *-*) npm publish -w packages/react --provenance --tag next ;;
+            *) npm publish -w packages/react --provenance ;;
+          esac

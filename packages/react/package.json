@@ -1,11 +1,33 @@
 {
   "name": "@sketchboard/react",
-  "version": "0.0.0",
-  "private": true,
-  "type": "module",
+  "version": "0.1.0",
+  "description": "A hand-drawn whiteboard and diagramming component for React: sketchy shapes, connected arrows, tables, a shape library and image export.",
+  "keywords": [
+    "react",
+    "whiteboard",
+    "diagram",
+    "flowchart",
+    "sketch",
+    "canvas",
+    "roughjs",
+    "drawing",
+    "uml",
+    "bpmn"
+  ],
+  "homepage": "https://github.com/matheusalencar23/whiteboard-app/tree/master/packages/react#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/matheusalencar23/whiteboard-app.git",
+    "directory": "packages/react"
+  },
+  "bugs": {
+    "url": "https://github.com/matheusalencar23/whiteboard-app/issues"
+  },
   "license": "MIT",
+  "type": "module",
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "exports": {
     ".": {
@@ -18,6 +40,9 @@
   "sideEffects": [
     "**/*.css"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "vite build && tsc -p tsconfig.build.json && node scripts/add-declaration-extensions.mjs",
     "test": "vitest run",

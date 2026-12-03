@@ -45,6 +45,7 @@ export function Board() {
         onPreferencesChange={setAppPreferences}
         back={{ label: "Todos os boards", onClick: () => navigate("/") }}
         autoFocus
+        locale="pt-BR"
       />
       {saveFailed && (
         <div className={styles.notice}>

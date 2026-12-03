@@ -13,6 +13,10 @@ function getSystemScheme(): ColorScheme {
   return darkQuery()?.matches ? "dark" : "light";
 }
 
+function getServerScheme(): ColorScheme {
+  return "light";
+}
+
 function subscribeSystemScheme(onChange: () => void) {
   const query = darkQuery();
   query?.addEventListener("change", onChange);
@@ -24,7 +28,7 @@ export function resolveColorScheme(mode: ThemeMode): ColorScheme {
 }
 
 export function useResolvedColorScheme(mode: ThemeMode): ColorScheme {
-  const system = useSyncExternalStore(subscribeSystemScheme, getSystemScheme);
+  const system = useSyncExternalStore(subscribeSystemScheme, getSystemScheme, getServerScheme);
   return mode === "system" ? system : mode;
 }
 

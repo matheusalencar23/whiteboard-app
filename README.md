@@ -68,7 +68,7 @@ Um monorepo com workspaces do npm (os comandos acima rodam da raiz):
 
 ```
 packages/
-  whiteboard/   o board, que vai ser publicado no npm: lógica sem React (modelo,
+  react/        o board, publicado no npm como @sketchboard/react: lógica sem React (modelo,
                 formas, geometria, renderização, formato salvo, exportação, tema),
                 store, textos da interface e componentes; a API pública sai do
                 src/index.ts
@@ -83,7 +83,7 @@ Os detalhes da arquitetura e as convenções do código estão no [CLAUDE.md](CL
 
 ## Roadmap
 
-O que falta fazer e as decisões que orientam o projeto ficam no [ROADMAP.md](ROADMAP.md). O próximo passo é publicar o board como biblioteca npm (sem persistência própria); a sincronização entre abas é só do app e fica para depois.
+O que falta fazer e as decisões que orientam o projeto ficam no [ROADMAP.md](ROADMAP.md). O board é publicado como [@sketchboard/react](packages/react/README.md) (sem persistência própria; o README dele explica o uso), e a sincronização entre abas é só do app e fica para depois.
 
 ## Licença
 

@@ -1,0 +1,38 @@
+{
+  "name": "@sketchboard/react",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "@sketchboard/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./style.css": "./dist/style.css"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "dependencies": {
+    "nanoid": "^5.1.16",
+    "react-icons": "^5.7.0",
+    "roughjs": "^4.6.6",
+    "zustand": "^5.0.14"
+  },
+  "devDependencies": {
+    "@sketchboard/ui": "*"
+  }
+}

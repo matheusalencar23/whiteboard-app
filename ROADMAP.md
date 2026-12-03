@@ -6,8 +6,9 @@ Os itens concluídos saem deste arquivo: o que o app já faz está no [README.md
 
 ## Ordem sugerida
 
-1. A decidir: [sincronizar abas](#sincronizar-duas-abas-abertas-no-mesmo-board).
-2. Depois: [publicar o board como biblioteca npm](#publicar-o-board-como-biblioteca-npm).
+1. Agora: [publicar o board como biblioteca npm](#publicar-o-board-como-biblioteca-npm), na sequência do item.
+2. Depois da 0.1: o histórico por alterações, dentro do mesmo item.
+3. Só do app, sem prazo: [sincronizar abas](#sincronizar-duas-abas-abertas-no-mesmo-board).
 
 ## Decisões tomadas
 
@@ -23,9 +24,10 @@ Valem para todo item novo.
 - Os contêineres (raias e grupo com título) não têm vínculo com o conteúdo, como os frames do Excalidraw ou os contêineres do draw.io. Para mover o contêiner junto com o que está dentro, agrupa-se tudo com os grupos que já existem (`Ctrl+G`).
 - As preferências da grade, do tema e do painel da biblioteca (aberto e grupos recolhidos) valem para todos os boards e não vão no arquivo do board.
 - A persistência continua no `localStorage`. A troca pelo IndexedDB foi avaliada e descartada: o limite de uns 5 MB não incomoda com os boards de hoje, e a persistência vai ficar só neste app (veja a decisão abaixo), então não vale a complexidade de uma API assíncrona.
-- A biblioteca npm não persiste nada. Ela recebe os dados e as preferências (board, viewport, nome, grade, tema, grupos recolhidos da biblioteca) e avisa das mudanças por callbacks; guardar é responsabilidade de quem usa. O `persistence.ts`, a lista de boards e o salvamento com debounce ficam só neste app, que passa a ser um usuário da biblioteca. Código novo não deve ler nem gravar o `localStorage` fora do `persistence.ts`, do `appBoardSaving.ts` e do `appPreferences.ts`.
+- A biblioteca npm não persiste nada. Ela recebe os dados e as preferências (board, viewport, nome, grade, tema, grupos recolhidos da biblioteca) e avisa das mudanças por callbacks; guardar é responsabilidade de quem usa. O `storage.ts`, a lista de boards e o salvamento com debounce ficam só no app (`apps/web`), que é um usuário da biblioteca. Código novo não deve ler nem gravar o `localStorage` fora do `storage.ts`, do `appBoardSaving.ts` e do `appPreferences.ts`.
 - Os elementos guardam as cores do tema claro. O tema escuro só muda o desenho (`adaptColor`), e o canvas não é invertido por filtro CSS, porque isso inverteria também a seleção e a grade e faria a cor desenhada não bater com a escolhida.
 - O board vai virar uma biblioteca npm (veja [Publicar o board como biblioteca npm](#publicar-o-board-como-biblioteca-npm)). Código novo do board não deve depender das rotas, do `localStorage`, do `document` inteiro ou do tamanho da janela: navegação e persistência entram por funções e callbacks, os eventos de teclado ficam presos ao board e as medidas vêm do contêiner, não de `100vw`/`100vh`. Cada funcionalidade nova deve poder ser desligada pela configuração da biblioteca: botão, atalho e entrada na ajuda saem de um mesmo lugar (como `tools.ts` e `shortcuts.ts`), para serem escondidos juntos.
+- O repositório é um monorepo com workspaces do npm: `packages/react` (o pacote publicado), `packages/ui` (os primitivos de interface, privado e embutido no build do pacote) e `apps/web` (o app). O app só importa o board pelo nome do pacote, nunca por caminho relativo. O pacote sai como `@sketchboard/react`, na organização `sketchboard` do npm (o `@sketchboard/ui` é privado, nunca publicado), e as versões saem de tags (`v0.1.0`), sem Changesets, enquanto houver um mantenedor só.
 - A biblioteca npm é não controlada com ref imperativo: `initialData`, `onChange(scene, info)` uma vez por passo do histórico e `ref.updateScene(patch, { history: "clear" | "record" })`. O modo controlado (prop `elements`) foi avaliado e adiado: só funciona direito com o histórico por alterações e custaria o dobro sem atender um caso que o `updateScene` não atenda. Ele pode entrar depois como acréscimo, sem quebrar a API. Mudanças vindas de fora nunca são aplicadas no meio de uma interação: esperam o contador de interações da store voltar a zero.
 - O atalho de exportar imagem é `Ctrl+Shift+E`, como no Excalidraw, mesmo abrindo o monitor de rede no Firefox (a página não consegue impedir). Lá, vale o botão.
 
@@ -41,7 +43,9 @@ O painel, o catálogo, o tipo genérico `shape`, a forma de compartimentos (`com
 - Ligar a linha de vida do participante ao retângulo. Hoje os dois só estão agrupados, porque a folga das pontas ligadas (`BINDING_GAP`) deixaria a linha descolada da caixa; redimensionar o retângulo dentro do grupo não leva a linha junto.
 - BPMN: marcadores dentro dos eventos (mensagem, temporizador, erro) e dos tipos de tarefa (usuário, serviço), subprocesso recolhido (com o `+`) e o nome do evento e do gateway fora da forma, embaixo, como na notação. Hoje o rótulo fica dentro, e nas formas pequenas cabe pouco.
 
-## Persistência
+## App (`apps/web`)
+
+Itens só do app, que não mudam o pacote.
 
 ### Sincronizar duas abas abertas no mesmo board
 
@@ -62,57 +66,14 @@ O painel, o catálogo, o tipo genérico `shape`, a forma de compartimentos (`com
 
 ### Publicar o board como biblioteca npm
 
-- [ ] **O quê:** separar o board (canvas, toolbar, barra de estilo, menu, exportação) num pacote npm que outros projetos React instalam e usam como um componente, por exemplo `<Whiteboard initialData={...} onChange={...} />`. O app atual (lista de boards e rotas) passa a ser um usuário desse pacote.
-- **Problemas de hoje:**
-  - **Tema e estilos:** as variáveis (`--wb-*`) já ficam na raiz do board, e o board ocupa o contêiner pai. O tema próprio já entra pelo `config.theme`. Faltam os SCSS modules virarem um CSS gerado no build, importado pelo usuário (`import "pacote/style.css"`). Avaliar também se o fundo escurecido do `Modal` deve cobrir só o board quando ele não ocupa a tela toda (hoje cobre a janela).
-  - **SSR:** nenhum módulo do board toca no `window` ou no `document` fora de efeitos e handlers (só o `appBoardSaving.ts`, que é do app), e isso precisa continuar assim. Falta o README documentar o uso com `"use client"` ou importação dinâmica.
-  - **Fontes:** o board já acrescenta a folha do Google Fonts sozinho, e `loadFonts={false}` desliga. Falta o README do pacote dizer as famílias ("Caveat", "IBM Plex Sans" e "IBM Plex Mono") para quem hospeda por conta própria, e que a exportação SVG ainda busca os subconjuntos no Google Fonts mesmo com `loadFonts={false}`. Trazer os arquivos das fontes no pacote fica para quando alguém pedir.
-  - **Tamanho:** o diálogo de exportação, o painel da biblioteca e a ajuda já carregam sob demanda (veja o CLAUDE.md). Falta medir o tamanho na CI (`size-limit`), junto das checagens do pacote.
-- **Como:**
-  - **Estrutura:** monorepo com workspaces do npm: `packages/whiteboard` (o pacote) e `apps/web` (o app atual). Ou uma pasta `src/whiteboard/` com um build de biblioteca à parte, se o monorepo parecer exagero. O `src/lib/` já é TypeScript puro e quase não muda.
-  - **Build:** modo biblioteca do Vite (`build.lib`) gerando ESM, com `react`, `react-dom` e `react/jsx-runtime` como `peerDependencies` e externos. Os tipos saem com `vite-plugin-dts` ou com `tsc --emitDeclarationOnly`. `roughjs`, `zustand`, `nanoid` e `react-icons` ficam como dependências comuns.
-  - **Modelo de dados (decidido):** não controlado com ref imperativo, como o Excalidraw (veja as [decisões](#decisões-tomadas)). Assinaturas da 0.1 (o componente, `initialData`, `initialPreferences`, `onChange`, `onPreferencesChange`, `back`, o `autoFocus`, o `loadFonts`, o `config`, o `initialStyle`, o `locale`, o `messages`, o `version` e o `lastChange` já existem, assim como o ref; falta o `onChangeLive`):
-    ```ts
-    interface WhiteboardScene { elements: readonly BoardElement[]; name: string; viewport: Viewport }
-    type ChangeReason = "commit" | "undo" | "redo" | "name" | "viewport" | "external";
-    interface ChangeInfo { reason: ChangeReason; changedIds: readonly string[] }
-
-    interface WhiteboardProps {
-      initialData?: Partial<WhiteboardScene>;
-      initialPreferences?: Partial<Preferences>;
-      onChange?: (scene: WhiteboardScene, info: ChangeInfo) => void;
-      onPreferencesChange?: (preferences: Preferences) => void;
-      onChangeLive?: (elements: readonly BoardElement[]) => void;
-      back?: { label: string; onClick: () => void };
-      autoFocus?: boolean;
-      loadFonts?: boolean;
-      config?: WhiteboardConfigInput;
-      initialStyle?: { element?: Partial<ElementStyle>; text?: Partial<TextStyle> };
-      locale?: "pt-BR" | "en";
-      messages?: MessagesOverride;
-    }
-
-    interface WhiteboardApi {
-      getScene(): WhiteboardScene;
-      updateScene(patch: Partial<WhiteboardScene>, options?: { history?: "clear" | "record" }): void;
-      undo(): void;
-      redo(): void;
-      resetHistory(): void;
-      exportPng(options?: Partial<ExportOptions>): Promise<Blob | null>;
-    }
-    ```
-    - **`onChange`:** dois objetos, o que se grava (`scene`) e o porquê (`info`), para o `reason` e o `changedIds` não irem parar no que é salvo. Dispara uma vez por passo do histórico e nas trocas de nome e viewport, nunca a cada `pointermove`. O `onChangeLive` (opcional, um por quadro com `requestAnimationFrame`) é para pré-visualização ao vivo.
-    - **`updateScene`:** `"clear"` (padrão) zera o histórico, `"record"` vira um passo (desfazer volta também a mudança de fora; documentar). Corrigir as fotos do histórico por id foi descartado: não há resposta certa para elementos inseridos ou apagados por fora nem para a ordem. Não dispara `onChange` em laço.
-    - **`initialData`:** só vale na montagem. Mudar depois não tem efeito; para trocar, usar o `updateScene` ou uma `key` (documentar).
-    - **Prop `elements` reservada:** o modo controlado e a opção `history: "preserve"` (aplicar de fora mantendo o histórico local) entram numa versão menor depois do histórico por alterações, sem quebrar a API.
-  - **Depois da 0.1, antes da sincronização de abas:** trocar o histórico de fotos por alterações (`{ id, before?, after? }` por passo), como refatoração interna do `boardStore.ts`: os `pushPast` passam a guardar a diferença entre o antes e o depois (por referência, barato), e os chamadores de `commitHistory` não mudam. O desfazer aplica o inverso só onde o elemento ainda tem a `version` do `after`. Testes com Vitest para `diffElements`, `applyDiff` e `invert`, mais um roteiro manual de desfazer e refazer de cada ação. Com isso entram o `"preserve"` e, se houver demanda, a prop `elements`.
-  - **API pública:** o componente `Whiteboard` e o `WhiteboardApi` acima, os tipos do modelo (`BoardElement`, `BoardFile`, `WhiteboardScene`), as funções de arquivo (`serializeBoardFile`/`parseBoardFile`) e as de exportar imagem (`renderToCanvas`, `renderToSvg`, este em módulo à parte para o SVG e as fontes ficarem fora de quem não usa). O resto fica interno, para poder mudar sem quebrar quem usa.
-  - **Configuração:** a prop `config` (partes ligáveis, somente leitura, amostras de cor, níveis de zoom e tema) e o `initialStyle` já existem (veja o CLAUDE.md).
-  - **Nome:** conferir se o nome está livre no npm, senão publicar com escopo (`@usuario/whiteboard`). O pacote herda a licença MIT do repositório (`license` no `package.json` e o `LICENSE` incluído no tarball).
-  - **CI:** o workflow de [ci.yml](.github/workflows/ci.yml) já roda lint, tipos, testes (Vitest) e build em push e PR. Com o pacote, acrescentar `publint` e `@arethetypeswrong/cli` (validam `exports`, `types` e ESM do `package.json`), `npm pack --dry-run` (confere o que vai no tarball), o build do app consumindo só a API pública do pacote (serve de teste de integração) e o `size-limit`.
-  - **Publicação:** versionamento semântico, `CHANGELOG` e um exemplo mínimo de uso no README do pacote. Começar como `0.x` enquanto a API muda. O versionamento e o `CHANGELOG` saem do Changesets (`@changesets/cli`: cada PR descreve a mudança, a action abre o PR de release e publica no merge), ou de tags (`v0.1.0`) se parecer exagero para um mantenedor só. Publicar pelo trusted publishing do npm (OIDC no GitHub Actions, com proveniência), sem token guardado nos secrets.
-  - **Depois da primeira versão:** acessibilidade do canvas (anunciar seleção e criação por `aria-live`) e o app publicado no GitHub Pages como demonstração.
+- [ ] **O quê:** publicar o `packages/react` no npm, para outros projetos React usarem o board como um componente (`<Whiteboard initialData={...} onChange={...} />`). O código já está separado no monorepo, com a API pública no `index.ts`, e o app só a usa por ela (veja o CLAUDE.md).
+- **Sequência:**
+  1. **Ajustes de API e comportamento:** os dois `console.warn` do board (falha ao exportar e fonte do SVG) viram aviso na interface ou somem. Decidir se o fundo escurecido do `Modal` cobre só o board quando ele não ocupa a tela toda (hoje cobre a janela). O `onChangeLive` fica para depois da 0.1 (prop opcional, entra sem quebrar nada).
+  2. **CI do pacote:** o build do pacote, `publint` e `@arethetypeswrong/cli` (validam `exports`, `types` e ESM), `npm pack --dry-run` (o que vai no tarball: hoje só o `dist` e o `package.json`, com uns 360 KB, quase tudo mapas de código), `size-limit` (o tamanho do JS e do CSS) e o build do app consumindo o `dist` (`SKETCHBOARD_DIST=1`, veja o CLAUDE.md), que é o teste de integração. Tratar os alertas do `npm audit` das dependências que vão junto (`nanoid`; o `react-router` é só do app).
+  3. **README do pacote e publicação:** tirar o `private` do `package.json` do pacote e acrescentar `description`, `keywords`, `repository`, `homepage`, o `README.md` e o `LICENSE` dentro de `packages/react` (o `files` só leva o `dist`; o npm inclui os dois sozinho). O README cobre a instalação, o `import` do CSS, uso com SSR (`"use client"` ou importação dinâmica; nenhum módulo do board toca no `window` ou no `document` fora de efeitos e handlers, e isso precisa continuar assim), as fontes ("Caveat", "IBM Plex Sans" e "IBM Plex Mono", para quem hospeda com `loadFonts={false}`; a exportação SVG ainda busca os subconjuntos no Google Fonts), o que só vale na montagem (`initialData`, `initialPreferences`, `initialStyle`; para trocar, `updateScene` ou uma `key`), o `updateScene` com `"record"` (desfazer volta também a mudança de fora) e três exemplos (só leitura, salvar numa API, trocar a cena por fora). Criar a organização `sketchboard` no npmjs.com, se ainda não existir. Versão `0.1.0` por tag (`v0.1.0`), com um workflow que publica pelo trusted publishing do npm (OIDC no GitHub Actions, com proveniência), sem token nos secrets, e um `CHANGELOG.md` escrito à mão. Começar em `0.x` enquanto a API muda.
+- **Modelo de dados (decidido):** não controlado com ref imperativo, como o Excalidraw (veja as [decisões](#decisões-tomadas)). A API de hoje está no `index.ts`; o que falta é o `onChangeLive` (um aviso por quadro, com `requestAnimationFrame`, para pré-visualização ao vivo).
+  - **`onChange`:** dois objetos, o que se grava (`scene`) e o porquê (`info`), para o `reason` e o `changedIds` não irem parar no que é salvo. Dispara uma vez por passo do histórico e nas trocas de nome e viewport, nunca a cada `pointermove`.
+  - **`updateScene`:** `"clear"` (padrão) zera o histórico, `"record"` vira um passo. Corrigir as fotos do histórico por id foi descartado: não há resposta certa para elementos inseridos ou apagados por fora nem para a ordem. Não dispara `onChange` em laço.
+  - **Prop `elements` reservada:** o modo controlado e a opção `history: "preserve"` (aplicar de fora mantendo o histórico local) entram numa versão menor depois do histórico por alterações, sem quebrar a API.
+- **Depois da 0.1:** trocar o histórico de fotos por alterações (`{ id, before?, after? }` por passo), como refatoração interna do `boardStore.ts`: os `pushPast` passam a guardar a diferença entre o antes e o depois (por referência, barato), e os chamadores de `commitHistory` não mudam. O desfazer aplica o inverso só onde o elemento ainda tem a `version` do `after`. Testes com Vitest para `diffElements`, `applyDiff` e `invert`, mais um roteiro manual de desfazer e refazer de cada ação. Com isso entram o `"preserve"` e, se houver demanda, a prop `elements`. Também: acessibilidade do canvas (anunciar seleção e criação por `aria-live`) e o app publicado no GitHub Pages como demonstração.
 - **Por quê:** permite usar o quadro branco dentro de outros projetos (documentação, ferramentas internas, apps com diagramas) sem copiar o código, mantendo uma base só.
-- **Ordem:** depende pouco dos outros itens, mas fica mais barato se as decisões acima forem seguidas desde já. O tema ativo hoje sai da store (`themeMode`) e é aplicado no `document.documentElement` pelo `App`; no pacote, passa a ser por instância. Sequência sugerida:
-  1. Checagens de pacote na CI (com o `size-limit`), Changesets, README com três exemplos (só leitura, salvar numa API, trocar a cena por fora) e publicação da `0.1.0`.
-  2. Depois: histórico por alterações e a sincronização de abas (nível 2).

@@ -32,10 +32,10 @@ O endereço aparece no terminal (por padrão, `http://localhost:5173`).
 | Comando | O que faz |
 |---|---|
 | `npm run dev` | Servidor de desenvolvimento com recarga automática |
-| `npm run build` | Checagem de tipos (`tsc -b`) e build de produção em `dist/` |
+| `npm run build` | Checagem de tipos (`tsc -b`) e build de produção do app em `apps/web/dist/` |
 | `npm run preview` | Serve o build de produção |
 | `npm run lint` | ESLint |
-| `npm test` | Testes (Vitest) da leitura e da validação do formato salvo |
+| `npm test` | Testes (Vitest) do formato salvo, no pacote e no app |
 
 ## Onde os dados ficam
 
@@ -64,21 +64,26 @@ As fontes são a [Caveat](https://fonts.google.com/specimen/Caveat), a [IBM Plex
 
 ## Estrutura
 
+Um monorepo com workspaces do npm (os comandos acima rodam da raiz):
+
 ```
-src/
-  lib/          lógica sem React: modelo e formas, geometria, renderização,
-                seleção, texto, viewport, persistência, exportação e tema
-  store/        store do Zustand (elementos, seleção, histórico, preferências)
-  components/   Home (lista de boards) e Board (canvas, toolbar, barra de estilo,
-                ajuda, exportação)
-  ui/           componentes visuais reutilizáveis (botões, tooltip, popover, modal, aviso)
+packages/
+  whiteboard/   o board, que vai ser publicado no npm: lógica sem React (modelo,
+                formas, geometria, renderização, formato salvo, exportação, tema),
+                store, textos da interface e componentes; a API pública sai do
+                src/index.ts
+  ui/           componentes visuais reutilizáveis (botões, tooltip, popover, modal,
+                aviso), usados pelo board e pelo app; não é publicado à parte
+apps/
+  web/          este app: a lista de boards, as rotas e o salvamento no navegador,
+                usando o board só pela API pública
 ```
 
 Os detalhes da arquitetura e as convenções do código estão no [CLAUDE.md](CLAUDE.md).
 
 ## Roadmap
 
-O que falta fazer e as decisões que orientam o projeto ficam no [ROADMAP.md](ROADMAP.md). A sincronização entre abas está registrada para decidir depois, e a publicação do board como biblioteca npm (sem persistência própria) fica para a etapa seguinte.
+O que falta fazer e as decisões que orientam o projeto ficam no [ROADMAP.md](ROADMAP.md). O próximo passo é publicar o board como biblioteca npm (sem persistência própria); a sincronização entre abas é só do app e fica para depois.
 
 ## Licença
 

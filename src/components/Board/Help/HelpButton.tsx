@@ -1,12 +1,17 @@
+import { lazy } from "react";
 import { LuCircleHelp } from "react-icons/lu";
 import styles from "./Help.module.scss";
-import { HelpDialog } from "./HelpDialog";
 import { IconButton } from "../../../ui/IconButton/IconButton";
-import { useBoardStore } from "../../../store/boardStoreContext";
+import { useBoardStore, useBoardStoreApi } from "../../../store/boardStoreContext";
+import { LazyPart } from "../LazyPart";
+import { failToLoad } from "../lazyLoad";
 import { SHORTCUTS, formatShortcut } from "../shortcuts";
 import { useMessages } from "../../../i18n/useMessages";
 
+const HelpDialog = lazy(() => import("./HelpDialog").then((module) => ({ default: module.HelpDialog })));
+
 export function HelpButton() {
+  const boardStore = useBoardStoreApi();
   const open = useBoardStore((s) => s.helpOpen);
   const setHelpOpen = useBoardStore((s) => s.setHelpOpen);
   const messages = useMessages();
@@ -22,7 +27,11 @@ export function HelpButton() {
         active={open}
         onClick={() => setHelpOpen(!open)}
       />
-      {open && <HelpDialog onClose={() => setHelpOpen(false)} />}
+      {open && (
+        <LazyPart onError={() => failToLoad(boardStore, () => setHelpOpen(false))}>
+          <HelpDialog onClose={() => setHelpOpen(false)} />
+        </LazyPart>
+      )}
     </div>
   );
 }

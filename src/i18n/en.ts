@@ -52,6 +52,7 @@ export const en: Messages = {
     close: "Close",
     dismissNotice: "Dismiss notice",
     mixed: "Mixed",
+    loadFailed: "Couldn't load this part of the board. Reload the page.",
   },
   toolbar: {
     label: "Tools",
@@ -317,6 +318,9 @@ export const en: Messages = {
     custom: "Custom color",
     customValue: (value) => `Custom color: ${value}`,
     hex: "Hex",
+    saturation: "Saturation and brightness",
+    saturationValue: (saturation, brightness) => `Saturation ${saturation}%, brightness ${brightness}%`,
+    hue: "Hue",
   },
   style: {
     bar: "Style",

@@ -52,6 +52,7 @@ export const ptBR: Messages = {
     close: "Fechar",
     dismissNotice: "Fechar aviso",
     mixed: "Vários",
+    loadFailed: "Não foi possível carregar esta parte do quadro. Recarregue a página.",
   },
   toolbar: {
     label: "Ferramentas",
@@ -317,6 +318,9 @@ export const ptBR: Messages = {
     custom: "Cor personalizada",
     customValue: (value) => `Cor personalizada: ${value}`,
     hex: "Hex",
+    saturation: "Saturação e brilho",
+    saturationValue: (saturation, brightness) => `Saturação ${saturation}%, brilho ${brightness}%`,
+    hue: "Matiz",
   },
   style: {
     bar: "Estilo",

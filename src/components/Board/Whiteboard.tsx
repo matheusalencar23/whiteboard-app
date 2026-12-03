@@ -1,4 +1,14 @@
-import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Ref } from "react";
+import {
+  lazy,
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type Ref,
+} from "react";
 import { LuLayoutGrid } from "react-icons/lu";
 import { Canvas } from "./Canvas/Canvas";
 import { Toolbar } from "./Toolbar/Toolbar";
@@ -9,8 +19,8 @@ import { ThemeMenu } from "./ThemeMenu/ThemeMenu";
 import { BoardNotice } from "./BoardNotice";
 import { BoardTitle } from "./BoardTitle/BoardTitle";
 import { BoardMenu } from "./BoardMenu/BoardMenu";
-import { ExportDialog } from "./Export/ExportDialog";
-import { LibraryPanel } from "./Library/LibraryPanel";
+import { LazyPart } from "./LazyPart";
+import { failToLoad } from "./lazyLoad";
 import { importBoard } from "./boardFileActions";
 import { isBoardFileCandidate } from "../../lib/boardFile";
 import type { Preferences } from "../../lib/persistence";
@@ -147,6 +157,9 @@ function hasToolbar(config: WhiteboardConfig) {
   return config.tools.length > 0 || config.library || canEdit(config) || config.grid;
 }
 
+const ExportDialog = lazy(() => import("./Export/ExportDialog").then((module) => ({ default: module.ExportDialog })));
+const LibraryPanel = lazy(() => import("./Library/LibraryPanel").then((module) => ({ default: module.LibraryPanel })));
+
 function hasFiles(e: React.DragEvent) {
   return e.dataTransfer.types.includes("Files");
 }
@@ -169,6 +182,7 @@ function WhiteboardView({
   const exportOpen = useBoardStore((s) => s.exportOpen);
   const setExportOpen = useBoardStore((s) => s.setExportOpen);
   const libraryOpen = useBoardStore((s) => s.libraryOpen);
+  const setLibraryOpen = useBoardStore((s) => s.setLibraryOpen);
   const config = useBoardStore((s) => s.config);
   const [dropping, setDropping] = useState(false);
   const [renaming, setRenaming] = useState(false);
@@ -243,7 +257,9 @@ function WhiteboardView({
           <Canvas />
           {config.library && libraryOpen && (
             <div className={styles.sidebar}>
-              <LibraryPanel />
+              <LazyPart onError={() => failToLoad(boardStore, () => setLibraryOpen(false))}>
+                <LibraryPanel />
+              </LazyPart>
             </div>
           )}
           <div className={styles.corner}>
@@ -254,7 +270,11 @@ function WhiteboardView({
           <div className={styles.notice}>
             <BoardNotice />
           </div>
-          {config.exportImage && exportOpen && <ExportDialog onClose={() => setExportOpen(false)} />}
+          {config.exportImage && exportOpen && (
+            <LazyPart onError={() => failToLoad(boardStore, () => setExportOpen(false))}>
+              <ExportDialog onClose={() => setExportOpen(false)} />
+            </LazyPart>
+          )}
           <div ref={setPortalContainer} data-portal-container="" />
         </div>
       </PortalContainerContext>

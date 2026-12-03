@@ -5,18 +5,39 @@
     width: 200px;
 }
 
-.saturation {
+.saturation,
+.hue {
     position: relative;
+    touch-action: none;
+    cursor: crosshair;
+    outline: none;
+
+    &:focus-visible {
+        box-shadow: 0 0 0 2px var(--wb-color-accent);
+    }
+}
+
+.saturation {
     height: 130px;
     border-radius: var(--wb-radius-md);
-    overflow: hidden;
 }
 
 .hue {
-    position: relative;
     height: 10px;
+    margin: 0 6px;
     border-radius: var(--wb-radius-sm);
-    overflow: hidden;
+    cursor: ew-resize;
+}
+
+.thumb {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--wb-palette-paper);
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--wb-palette-ink);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
 }
 
 .hex {

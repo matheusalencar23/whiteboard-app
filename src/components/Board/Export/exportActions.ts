@@ -1,5 +1,6 @@
 import { downloadBlob, safeFileName } from "../../../lib/boardFile";
-import { canvasToBlob, renderToCanvas, renderToSvg, type ExportOptions } from "../../../lib/export/exportScene";
+import { canvasToBlob, renderToCanvas, type ExportOptions } from "../../../lib/export/exportScene";
+import { renderToSvg } from "../../../lib/export/exportSvg";
 import type { BoardElement } from "../../../lib/elements/types";
 
 export async function downloadPng(elements: BoardElement[], options: ExportOptions, name: string) {

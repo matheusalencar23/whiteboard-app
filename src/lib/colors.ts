@@ -17,16 +17,21 @@ function parseHex(color: string): [number, number, number] | null {
   return [0, 2, 4].map((i) => parseInt(digits.slice(i, i + 2), 16) / 255) as [number, number, number];
 }
 
-function toHsl([r, g, b]: [number, number, number]): Hsl {
+function hueOf([r, g, b]: [number, number, number]): number {
   const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
+  const delta = max - Math.min(r, g, b);
+  if (delta === 0) return 0;
+  const h = max === r ? ((g - b) / delta + 6) % 6 : max === g ? (b - r) / delta + 2 : (r - g) / delta + 4;
+  return h * 60;
+}
+
+function toHsl(rgb: [number, number, number]): Hsl {
+  const max = Math.max(...rgb);
+  const min = Math.min(...rgb);
   const l = (max + min) / 2;
   const delta = max - min;
   if (delta === 0) return { h: 0, s: 0, l };
-  const s = delta / (1 - Math.abs(2 * l - 1));
-  const h =
-    max === r ? ((g - b) / delta + 6) % 6 : max === g ? (b - r) / delta + 2 : (r - g) / delta + 4;
-  return { h: h * 60, s, l };
+  return { h: hueOf(rgb), s: delta / (1 - Math.abs(2 * l - 1)), l };
 }
 
 function toHex({ h, s, l }: Hsl): string {
@@ -45,6 +50,26 @@ function toHex({ h, s, l }: Hsl): string {
   return `#${[r, g, b]
     .map((channel) => Math.round((channel + m) * 255).toString(16).padStart(2, "0"))
     .join("")}`;
+}
+
+export interface Hsv {
+  h: number;
+  s: number;
+  v: number;
+}
+
+export function hexToHsv(color: string): Hsv | null {
+  const rgb = parseHex(color);
+  if (!rgb) return null;
+  const max = Math.max(...rgb);
+  const min = Math.min(...rgb);
+  return { h: hueOf(rgb), s: max === 0 ? 0 : (max - min) / max, v: max };
+}
+
+export function hsvToHex({ h, s, v }: Hsv): string {
+  const l = v * (1 - s / 2);
+  const saturation = l === 0 || l === 1 ? 0 : (v - l) / Math.min(l, 1 - l);
+  return toHex({ h, s: saturation, l });
 }
 
 const darkColors = new Map<string, string>();

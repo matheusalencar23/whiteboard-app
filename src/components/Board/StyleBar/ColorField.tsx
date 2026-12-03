@@ -92,7 +92,7 @@ export function ColorField({ title, value, swatches, onChange, onPreview, onPrev
             <PanelSection title={title}>
               <ColorPicker
                 color={value === "mixed" || value === TRANSPARENT || value === AUTO_COLOR ? undefined : value}
-                onChange={(color) => onPreview(color.hex)}
+                onChange={onPreview}
               />
             </PanelSection>
           </Panel>

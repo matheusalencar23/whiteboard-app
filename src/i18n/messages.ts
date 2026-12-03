@@ -54,6 +54,7 @@ export interface Messages {
     close: string;
     dismissNotice: string;
     mixed: string;
+    loadFailed: string;
   };
   toolbar: {
     label: string;
@@ -142,6 +143,9 @@ export interface Messages {
     custom: string;
     customValue: (value: string) => string;
     hex: string;
+    saturation: string;
+    saturationValue: (saturation: number, brightness: number) => string;
+    hue: string;
   };
   style: {
     bar: string;

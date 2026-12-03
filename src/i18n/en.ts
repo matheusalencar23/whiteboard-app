@@ -66,6 +66,7 @@ export const en: Messages = {
     name: "Board name",
     renameHint: "Double-click to rename",
     invalidFile: (fileName) => `"${fileName}" is not a valid board.`,
+    newerFile: (fileName) => `"${fileName}" was saved by a newer version of the whiteboard. Update to open it.`,
     fileOpened: (boardName) => `Board "${boardName}" opened. Ctrl+Z goes back to the previous one.`,
   },
   zoom: {

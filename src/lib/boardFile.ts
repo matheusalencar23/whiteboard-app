@@ -5,7 +5,7 @@ const BOARD_FILE_ACCEPT = `${BOARD_FILE_EXTENSION},.json,application/json`;
 
 export type OpenResult =
   | { ok: true; board: BoardContent; name: string }
-  | { ok: false; name: string };
+  | { ok: false; name: string; reason: "invalid" | "newer" };
 
 const FORBIDDEN_FILE_CHARS = new Set('<>:"/\\|?*');
 
@@ -51,8 +51,8 @@ export function pickBoardFile(): Promise<File | null> {
 }
 
 export async function readBoardFile(file: File): Promise<OpenResult> {
-  const board = parseBoardFile(await file.text().catch(() => ""), nameFromFileName(file.name));
-  return board ? { ok: true, board, name: file.name } : { ok: false, name: file.name };
+  const result = parseBoardFile(await file.text().catch(() => ""), nameFromFileName(file.name));
+  return result.ok ? { ok: true, board: result.content, name: file.name } : { ok: false, name: file.name, reason: result.reason };
 }
 
 export function isBoardFileCandidate(file: File): boolean {

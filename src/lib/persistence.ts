@@ -15,6 +15,7 @@ import { nanoid } from "nanoid";
 import { INITIAL_VIEWPORT, MAX_ZOOM, MIN_ZOOM, type Viewport } from "./viewport";
 import { GRID_STYLES, type GridStyle } from "./render/grid";
 import { THEME_MODES, type ThemeMode } from "./theme";
+import { FORMAT_VERSION, migrate } from "./migrations";
 
 const INDEX_KEY = "whiteboard:boards";
 const BOARD_KEY_PREFIX = "whiteboard:board:";
@@ -42,6 +43,8 @@ export interface Preferences {
 }
 
 const FILE_TYPE = "whiteboard";
+
+export type BoardFileResult = { ok: true; content: BoardContent } | { ok: false; reason: "invalid" | "newer" };
 
 export const DEFAULT_BOARD_NAME = "Board sem título";
 export const MAX_BOARD_NAME_LENGTH = 80;
@@ -123,18 +126,18 @@ export function listBoards(): BoardSummary[] {
 }
 
 export function loadStoredBoard(id: string): BoardContent | null {
-  const data = readItem(boardKey(id));
-  if (!isObject(data)) return null;
-  const content = readBoardContent(data);
-  if (!content) {
+  const stored = readItem(boardKey(id));
+  const migrated = isObject(stored) ? migrate(stored) : null;
+  const content = migrated?.ok ? readBoardContent(migrated.data) : null;
+  if (!migrated?.ok || !content) {
     console.warn(`Board "${id}" salvo inválido.`);
     return null;
   }
-  return { ...content, name: normalizeBoardName(data.name) ?? DEFAULT_BOARD_NAME };
+  return { ...content, name: normalizeBoardName(migrated.data.name) ?? DEFAULT_BOARD_NAME };
 }
 
 export function saveStoredBoard(id: string, { name, elements, viewport }: BoardContent): boolean {
-  if (!writeItem(boardKey(id), { name, elements, viewport })) return false;
+  if (!writeItem(boardKey(id), { version: FORMAT_VERSION, name, elements, viewport })) return false;
   const now = Date.now();
   const index = readIndex();
   const existing = index.find((summary) => summary.id === id);
@@ -191,26 +194,31 @@ export function savePreferences(preferences: Preferences): void {
 }
 
 export function serializeBoardFile({ name, elements, viewport }: BoardContent): string {
-  return JSON.stringify({ type: FILE_TYPE, name, elements, viewport }, null, 2);
+  return JSON.stringify({ type: FILE_TYPE, version: FORMAT_VERSION, name, elements, viewport }, null, 2);
 }
 
-export function parseBoardFile(raw: string, fallbackName: string): BoardContent | null {
+export function parseBoardFile(raw: string, fallbackName: string): BoardFileResult {
   const data = parseJson(raw);
-  if (!isObject(data) || data.type !== FILE_TYPE) return null;
-  const content = readBoardContent(data);
-  if (!content) return null;
-  return { ...content, name: normalizeBoardName(data.name) ?? normalizeBoardName(fallbackName) ?? DEFAULT_BOARD_NAME };
+  if (!isObject(data) || data.type !== FILE_TYPE) return { ok: false, reason: "invalid" };
+  const migrated = migrate(data);
+  if (!migrated.ok) return migrated;
+  const content = readBoardContent(migrated.data);
+  if (!content) return { ok: false, reason: "invalid" };
+  const name = normalizeBoardName(migrated.data.name) ?? normalizeBoardName(fallbackName) ?? DEFAULT_BOARD_NAME;
+  return { ok: true, content: { ...content, name } };
 }
 
 export function serializeClipboard(elements: BoardElement[]): string {
-  return JSON.stringify({ type: FILE_TYPE, elements });
+  return JSON.stringify({ type: FILE_TYPE, version: FORMAT_VERSION, elements });
 }
 
 export function parseClipboard(raw: string): BoardElement[] | null {
   if (!raw.trimStart().startsWith("{")) return null;
   const data = parseJson(raw);
   if (!isObject(data) || data.type !== FILE_TYPE) return null;
-  const { elements } = data;
+  const migrated = migrate(data);
+  if (!migrated.ok) return null;
+  const { elements } = migrated.data;
   if (!Array.isArray(elements) || elements.length === 0 || !elements.every(isValidElement)) return null;
   return elements;
 }

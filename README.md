@@ -35,14 +35,13 @@ O endereço aparece no terminal (por padrão, `http://localhost:5173`).
 | `npm run build` | Checagem de tipos (`tsc -b`) e build de produção em `dist/` |
 | `npm run preview` | Serve o build de produção |
 | `npm run lint` | ESLint |
-
-Não há testes automatizados. A checagem de tipos é a principal verificação.
+| `npm test` | Testes (Vitest) da leitura e da validação do formato salvo |
 
 ## Onde os dados ficam
 
 - Os boards são salvos sozinhos no `localStorage` do navegador, cada um numa chave própria, mais um índice com a lista. São uns 5 MB por site, divididos entre todos os boards.
 - Limpar os dados do site no navegador apaga os boards. Para guardar uma cópia, salve em arquivo.
-- Durante o desenvolvimento, o formato salvo não tem versão nem migração: se o formato mudar, os boards antigos deixam de abrir. Exporte o que quiser manter antes de atualizar.
+- O formato salvo tem versão. Boards e arquivos de versões anteriores são migrados ao abrir, e um arquivo salvo por uma versão mais nova do quadro é recusado com um aviso.
 - Duas abas abertas no mesmo board não se sincronizam: vale a última gravação.
 
 O arquivo `.whiteboard.json` tem o formato:
@@ -50,6 +49,7 @@ O arquivo `.whiteboard.json` tem o formato:
 ```json
 {
   "type": "whiteboard",
+  "version": 1,
   "name": "Fluxo de autenticação",
   "elements": [],
   "viewport": { "offsetX": 0, "offsetY": 0, "zoom": 1 }

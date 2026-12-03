@@ -68,6 +68,7 @@ export interface Messages {
     name: string;
     renameHint: string;
     invalidFile: (fileName: string) => string;
+    newerFile: (fileName: string) => string;
     fileOpened: (boardName: string) => string;
   };
   zoom: {

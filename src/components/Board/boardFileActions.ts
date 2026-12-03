@@ -12,7 +12,8 @@ export async function importBoard(boardStore: BoardStore, file?: File) {
   const result = await readBoardFile(chosen);
   const store = boardStore.getState();
   if (!result.ok) {
-    store.showNotice(store.messages.board.invalidFile(result.name), "error");
+    const notice = result.reason === "newer" ? store.messages.board.newerFile : store.messages.board.invalidFile;
+    store.showNotice(notice(result.name), "error");
     return;
   }
   store.openBoard(result.board);

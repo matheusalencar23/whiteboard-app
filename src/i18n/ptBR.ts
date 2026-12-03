@@ -66,6 +66,7 @@ export const ptBR: Messages = {
     name: "Nome do board",
     renameHint: "Duplo clique para renomear",
     invalidFile: (fileName) => `"${fileName}" não é um board válido.`,
+    newerFile: (fileName) => `"${fileName}" foi salvo por uma versão mais nova do quadro. Atualize para abrir.`,
     fileOpened: (boardName) => `Board "${boardName}" aberto. Ctrl+Z volta ao anterior.`,
   },
   zoom: {

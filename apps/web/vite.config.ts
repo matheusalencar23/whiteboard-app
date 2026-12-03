@@ -1,4 +1,4 @@
-import { defineConfig, defaultClientConditions, type Plugin } from "vite";
+import { defineConfig, defaultClientConditions, defaultServerConditions, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
 const SOURCE_CONDITION = "@sketchboard/source";
@@ -20,5 +20,6 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), ...(useDist ? [] : [packageSourceStyle()])],
     resolve: useDist ? {} : { conditions: [SOURCE_CONDITION, ...defaultClientConditions] },
+    ssr: useDist ? {} : { resolve: { conditions: [SOURCE_CONDITION, ...defaultServerConditions] } },
   };
 });

@@ -7,9 +7,10 @@ Os itens concluídos saem deste arquivo: o que o app já faz está no [README.md
 ## Ordem sugerida
 
 1. Até 5/12/2026: [validar a publicação pela tag](#validar-a-publicação-pela-tag) com a `0.1.1` (só o README, já preparada).
-2. [Demonstração no GitHub Pages](#demonstração-no-github-pages).
-3. [Histórico por alterações](#histórico-por-alterações), e com ele o modo controlado.
-4. Sem prazo: [pré-visualização ao vivo](#pré-visualização-ao-vivo-onchangelive), [acessibilidade do canvas](#acessibilidade-do-canvas) e, só do app, [sincronizar abas](#sincronizar-duas-abas-abertas-no-mesmo-board).
+2. [Automatizar o lançamento de versões](#automatizar-o-lançamento-de-versões).
+3. [Demonstração no GitHub Pages](#demonstração-no-github-pages).
+4. [Histórico por alterações](#histórico-por-alterações), e com ele o modo controlado.
+5. Sem prazo: [pré-visualização ao vivo](#pré-visualização-ao-vivo-onchangelive), [acessibilidade do canvas](#acessibilidade-do-canvas) e, só do app, [sincronizar abas](#sincronizar-duas-abas-abertas-no-mesmo-board).
 
 ## Decisões tomadas
 
@@ -69,9 +70,17 @@ A `0.1.0` está publicada no npm. O build, as checagens e a publicação por tag
 
 ### Validar a publicação pela tag
 
-- [ ] **O quê:** o trusted publisher do pacote está cadastrado no npm, mas fica pendente até o `release.yml` publicar uma vez, e o prazo é 5/12/2026, 14:29 UTC. A `0.1.1` (só melhorias no README) já está com a versão no `package.json` e a entrada no `CHANGELOG.md`: falta commitar, criar a tag (`git tag v0.1.1`), dar push dela, acompanhar o workflow e conferir a proveniência na página do pacote. O cadastro está com a permissão "npm stage publish": confirmar se a versão publicada pelo workflow sai direto ou fica esperando aprovação no npmjs.com, e trocar a permissão se a ideia for publicar sem passo manual.
+- [ ] **O quê:** o trusted publisher do pacote está cadastrado no npm, mas fica pendente até o `release.yml` publicar uma vez, e o prazo é 5/12/2026, 14:29 UTC. A `0.1.1` (só melhorias no README) já está com a versão no `package.json` e a entrada no `CHANGELOG.md`. A primeira tentativa (`v0.1.1`) falhou nos testes, antes de publicar: o teste do app não achava o pacote sem o `dist` compilado, porque a condição `@sketchboard/source` não valia no ambiente de servidor do Vite, onde o Vitest roda. Corrigido, falta mover a tag para o commit da correção (ela nunca publicou nada) e acompanhar o workflow de novo. O cadastro está com a permissão "npm stage publish": confirmar se a versão publicada pelo workflow sai direto ou fica esperando aprovação no npmjs.com, e trocar a permissão se a ideia for publicar sem passo manual.
 
-### Demonstração no GitHub Pages
+### Automatizar o lançamento de versões
+
+- [ ] **O quê:** tirar os passos à mão do lançamento (subir a versão, mover a entrada do `CHANGELOG.md`, commitar, criar e enviar a tag) e deixar só a escolha do tipo de versão.
+- **Recomendado, um workflow "Lançar versão" disparado à mão (`workflow_dispatch`):** no GitHub, Actions, "Lançar versão", escolhe-se `patch`, `minor`, `major` ou uma versão de teste (`prerelease`). O workflow roda as checagens, sobe a versão do pacote com `npm version` (sem tag do npm, porque é um workspace), troca o título `## Não lançado` do `CHANGELOG.md` pelo número da versão (e falha se essa seção estiver vazia), commita no `master`, cria a tag `v*`, publica com proveniência e abre um GitHub Release com o texto da entrada. O `CHANGELOG` continua escrito à mão, durante o desenvolvimento, numa seção `## Não lançado` no topo. Encaixa num mantenedor só, que commita direto no `master` com mensagens livres em pt-BR. O `release.yml` atual vira esse workflow (ou o "Lançar versão" passa a publicar, e o disparo por tag sai). Cuidados: o workflow precisa de `contents: write` para commitar e criar a tag, e uma proteção do `master` que exija PR barraria o commit (aí o caminho é um PR de versão, como o das alternativas).
+- **Alternativas avaliadas:**
+  - **release-please:** um bot mantém um PR de versão aberto, com a versão e o `CHANGELOG` gerados das mensagens de commit, e o merge do PR cria a tag e publica. Exige mensagens no formato Conventional Commits (`feat: ...`, `fix: ...`; o texto pode continuar em pt-BR) e troca o `CHANGELOG` escrito à mão pelo gerado.
+  - **Changesets:** cada mudança traz um arquivo descrevendo o efeito e o tipo de versão, e uma action abre o PR de versão e publica no merge. É o padrão de monorepos com vários pacotes publicados, mais cerimônia do que este projeto precisa com um pacote só.
+
+
 
 - [ ] **O quê:** publicar o app (`apps/web`) no GitHub Pages, com um workflow que faz o build no push para o `master`, e pôr o link no README do pacote e no do repositório. O app usa o `createBrowserRouter`: no Pages, ele precisa do `base` do Vite e do `basename` do router com o nome do repositório, e de um `404.html` igual ao `index.html` para as rotas `/board/:id` abrirem direto (ou trocar para o `createHashRouter` só na demonstração).
 

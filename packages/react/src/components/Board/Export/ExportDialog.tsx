@@ -94,8 +94,7 @@ export function ExportDialog({ onClose }: ExportDialogProps) {
     try {
       await action();
       if (success) setStatus({ message: success, error: false });
-    } catch (error) {
-      console.warn("Falha ao exportar.", error);
+    } catch {
       setStatus({ message: messages.export.failed, error: true });
     } finally {
       setBusy(false);

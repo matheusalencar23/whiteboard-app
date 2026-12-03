@@ -6,6 +6,10 @@
     place-items: center;
     padding: 16px;
     background: var(--wb-color-backdrop);
+
+    &[data-contained="true"] {
+        position: absolute;
+    }
 }
 
 .dialog {

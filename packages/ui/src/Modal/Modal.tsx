@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
-import { usePortalContainer } from "../portal";
+import { useHasPortalContainer, usePortalContainer } from "../portal";
 import { LuX } from "react-icons/lu";
 import styles from "./Modal.module.scss";
 import { IconButton } from "../IconButton/IconButton";
@@ -37,6 +37,7 @@ function trapFocus(e: React.KeyboardEvent, container: HTMLElement) {
 
 export function Modal({ title, closeLabel, onClose, closeKeys = ["Escape"], className, children }: ModalProps) {
   const portalContainer = usePortalContainer();
+  const contained = useHasPortalContainer();
   const dialogRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
 
@@ -61,6 +62,7 @@ export function Modal({ title, closeLabel, onClose, closeKeys = ["Escape"], clas
   return createPortal(
     <div
       className={styles.backdrop}
+      data-contained={contained}
       onPointerDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

@@ -61,8 +61,7 @@ export async function buildFontStyles(usage: FontUsage): Promise<string> {
     [...usage].map(async ([family, chars]) => {
       try {
         faces.push(await inlineFamily(family, chars));
-      } catch (error) {
-        console.warn(`Não foi possível embutir a fonte "${family}" no SVG.`, error);
+      } catch {
         imports.push(`@import url("${stylesheetUrl(family)}");`);
       }
     }),

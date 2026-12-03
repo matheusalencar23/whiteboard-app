@@ -6,11 +6,10 @@ Os itens concluídos saem deste arquivo: o que o app já faz está no [README.md
 
 ## Ordem sugerida
 
-1. Até 5/12/2026: [validar a publicação pela tag](#validar-a-publicação-pela-tag) com a `0.1.1` (só o README, já preparada).
-2. [Automatizar o lançamento de versões](#automatizar-o-lançamento-de-versões).
-3. [Demonstração no GitHub Pages](#demonstração-no-github-pages).
-4. [Histórico por alterações](#histórico-por-alterações), e com ele o modo controlado.
-5. Sem prazo: [pré-visualização ao vivo](#pré-visualização-ao-vivo-onchangelive), [acessibilidade do canvas](#acessibilidade-do-canvas) e, só do app, [sincronizar abas](#sincronizar-duas-abas-abertas-no-mesmo-board).
+1. [Automatizar o lançamento de versões](#automatizar-o-lançamento-de-versões).
+2. [Demonstração no GitHub Pages](#demonstração-no-github-pages).
+3. [Histórico por alterações](#histórico-por-alterações), e com ele o modo controlado.
+4. Sem prazo: [pré-visualização ao vivo](#pré-visualização-ao-vivo-onchangelive), [acessibilidade do canvas](#acessibilidade-do-canvas) e, só do app, [sincronizar abas](#sincronizar-duas-abas-abertas-no-mesmo-board).
 
 ## Decisões tomadas
 
@@ -66,11 +65,7 @@ Itens só do app, que não mudam o pacote.
 
 ## Pacote `@sketchboard/react`
 
-A `0.1.0` está publicada no npm. O build, as checagens e a publicação por tag estão no CLAUDE.md ("Monorepo" e "Publicação"). Enquanto o pacote estiver em `0.x`, uma versão menor pode mudar a API, e cada mudança entra no `CHANGELOG.md` do pacote.
-
-### Validar a publicação pela tag
-
-- [ ] **O quê:** o trusted publisher do pacote está cadastrado no npm, mas fica pendente até o `release.yml` publicar uma vez, e o prazo é 5/12/2026, 14:29 UTC. A `0.1.1` (só melhorias no README) já está com a versão no `package.json` e a entrada no `CHANGELOG.md`. A primeira tentativa (`v0.1.1`) falhou nos testes, antes de publicar: o teste do app não achava o pacote sem o `dist` compilado, porque a condição `@sketchboard/source` não valia no ambiente de servidor do Vite, onde o Vitest roda. A segunda falhou nas checagens do pacote: o workflow instalava o `npm@latest`, que virou o npm 12, e o `npm pack --json` dele devolve um objeto em vez de uma lista, o que quebrava o `check-pack.mjs`. Corrigidos o script (aceita os dois formatos) e os workflows (npm fixo em `^11.5.1`, e a CI no mesmo Node 24 e npm da publicação), falta mover a tag de novo para o commit da correção e acompanhar o workflow. O cadastro está com a permissão "npm stage publish": confirmar se a versão publicada pelo workflow sai direto ou fica esperando aprovação no npmjs.com, e trocar a permissão se a ideia for publicar sem passo manual.
+A `0.1.1` está publicada no npm, pelo workflow da tag, com proveniência (a `0.1.0` saiu à mão). O trusted publisher está validado, com as permissões "npm publish" e "npm stage publish". O build, as checagens e a publicação por tag estão no CLAUDE.md ("Monorepo" e "Publicação"). Enquanto o pacote estiver em `0.x`, uma versão menor pode mudar a API, e cada mudança entra no `CHANGELOG.md` do pacote.
 
 ### Automatizar o lançamento de versões
 
@@ -79,8 +74,9 @@ A `0.1.0` está publicada no npm. O build, as checagens e a publicação por tag
 - **Alternativas avaliadas:**
   - **release-please:** um bot mantém um PR de versão aberto, com a versão e o `CHANGELOG` gerados das mensagens de commit, e o merge do PR cria a tag e publica. Exige mensagens no formato Conventional Commits (`feat: ...`, `fix: ...`; o texto pode continuar em pt-BR) e troca o `CHANGELOG` escrito à mão pelo gerado.
   - **Changesets:** cada mudança traz um arquivo descrevendo o efeito e o tipo de versão, e uma action abre o PR de versão e publica no merge. É o padrão de monorepos com vários pacotes publicados, mais cerimônia do que este projeto precisa com um pacote só.
+- **Junto:** tirar o `registry-url` do `setup-node` nos workflows (o `.npmrc` que ele cria tem o `always-auth`, que o npm avisa que deixa de funcionar na próxima versão maior; o trusted publishing não precisa dele) e, depois de uma publicação pelo workflow dar certo, trocar o "Publishing access" do pacote no npm para "Require two-factor authentication and disallow bypass 2fa tokens", porque o trusted publishing não usa token.
 
-
+### Demonstração no GitHub Pages
 
 - [ ] **O quê:** publicar o app (`apps/web`) no GitHub Pages, com um workflow que faz o build no push para o `master`, e pôr o link no README do pacote e no do repositório. O app usa o `createBrowserRouter`: no Pages, ele precisa do `base` do Vite e do `basename` do router com o nome do repositório, e de um `404.html` igual ao `index.html` para as rotas `/board/:id` abrirem direto (ou trocar para o `createHashRouter` só na demonstração).
 

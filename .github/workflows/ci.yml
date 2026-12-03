@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   verificar:
-    name: Lint, tipos, testes e build
+    name: Lint, tipos, testes, pacote e build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -36,5 +36,14 @@ jobs:
       - name: Testes
         run: npm test
 
-      - name: Build
+      - name: Build do pacote
+        run: npm run build -w packages/react
+
+      - name: Checagens do pacote
+        run: npm run check -w packages/react
+
+      - name: Build do app
         run: npm run build -w apps/web
+
+      - name: Build do app com o pacote compilado
+        run: npm run build:dist -w apps/web

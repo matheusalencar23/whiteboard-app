@@ -4,8 +4,7 @@ import react from "@vitejs/plugin-react";
 const SOURCE_CONDITION = "@sketchboard/source";
 const PACKAGE_STYLE = "@sketchboard/react/style.css";
 const EMPTY_STYLE = "\0sketchboard-style";
-
-const useDist = process.env.SKETCHBOARD_DIST === "1";
+const DIST_MODE = "dist";
 
 function packageSourceStyle(): Plugin {
   return {
@@ -16,7 +15,10 @@ function packageSourceStyle(): Plugin {
   };
 }
 
-export default defineConfig({
-  plugins: [react(), ...(useDist ? [] : [packageSourceStyle()])],
-  resolve: useDist ? {} : { conditions: [SOURCE_CONDITION, ...defaultClientConditions] },
+export default defineConfig(({ mode }) => {
+  const useDist = mode === DIST_MODE;
+  return {
+    plugins: [react(), ...(useDist ? [] : [packageSourceStyle()])],
+    resolve: useDist ? {} : { conditions: [SOURCE_CONDITION, ...defaultClientConditions] },
+  };
 });

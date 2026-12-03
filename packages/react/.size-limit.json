@@ -1,0 +1,4 @@
+[
+  { "name": "JS (todos os arquivos, com gzip)", "path": "dist/**/*.js", "gzip": true, "limit": "130 kB" },
+  { "name": "CSS (com gzip)", "path": "dist/style.css", "gzip": true, "limit": "5.5 kB" }
+]

@@ -19,8 +19,9 @@
     "**/*.css"
   ],
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.build.json",
-    "test": "vitest run"
+    "build": "vite build && tsc -p tsconfig.build.json && node scripts/add-declaration-extensions.mjs",
+    "test": "vitest run",
+    "check": "publint && attw --pack . --profile esm-only --exclude-entrypoints style.css && tsc -p tsconfig.consumer.json && node scripts/check-pack.mjs && size-limit"
   },
   "peerDependencies": {
     "react": "^19.0.0",
